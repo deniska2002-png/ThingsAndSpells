@@ -6,6 +6,7 @@
   "effect.thingsandspells.hellish_rebuke_ready": "Адское возмездие",
   "effect.thingsandspells.duel_mark": "Вызван на дуэль",
   "effect.thingsandspells.stone_merge": "Слияние с камнем",
+  "effect.thingsandspells.size_shift": "Увеличение / Уменьшение",
   "spell.thingsandspells.blazing_smite": "Палящая кара",
   "spell.thingsandspells.blazing_smite.guide": "Обрушьте на врагов палящую священную кару, нанося урон поблизости и поджигая поражённых противников.",
   "spell.thingsandspells.entangling_smite": "Опутывающая кара",
@@ -33,13 +34,16 @@
   "spell.thingsandspells.thorn_whip.guide": "Ударьте существо в пределах 30 блоков магической лозой с шипами. Заклинание наносит магический урон и притягивает к вам небольшие цели.",
   "spell.thingsandspells.thorn_whip.pull": "Дальность притягивания: до %s блоков",
   "spell.thingsandspells.hellish_rebuke": "Адское возмездие",
-  "spell.thingsandspells.hellish_rebuke.guide": "Подготовьте ответное заклинание на 5 секунд. Первое видимое существо, нанесящее вам урон, будет поражено изумрудным адским пламенем.",
+  "spell.thingsandspells.hellish_rebuke.guide": "Подготовьте ответное заклинание на 5 секунд. Первое видимое существо, нанесящее вам урон, будет поражено адским пламенем.",
   "spell.thingsandspells.hellish_rebuke.duration": "Окно реакции: %s сек.",
   "spell.thingsandspells.compelled_duel": "Вызов на дуэль",
   "spell.thingsandspells.compelled_duel.guide": "Вызовите на дуэль существо, на которое смотрите. Оно переключит внимание на вас и на короткое время получит Слабость.",
   "spell.thingsandspells.compelled_duel.duration": "Длительность вызова: %s сек.",
   "spell.thingsandspells.compelled_duel.range": "Дальность выбора цели: %s блоков",
   "spell.thingsandspells.meld_into_stone": "Слияние с камнем",
-  "spell.thingsandspells.meld_into_stone.guide": "Стоя на камне, слейтесь с ним на 8 секунд. Вы станете невидимы и устойчивы к урону, но не сможете двигаться. Получение урона прервёт эффект.",
-  "spell.thingsandspells.meld_into_stone.duration": "Длительность: %s сек."
+  "spell.thingsandspells.meld_into_stone.guide": "Стоя на камне, проходите сквозь каменные блоки в течение 8 секунд. Вы не сможете покинуть камень, пока эффект активен. По окончании появитесь в ближайшем безопасном месте. Получение урона прерывает эффект.",
+  "spell.thingsandspells.meld_into_stone.duration": "Длительность: %s сек.",
+  "spell.thingsandspells.enlarge_reduce": "Увеличение / Уменьшение",
+  "spell.thingsandspells.enlarge_reduce.guide": "Обычное применение увеличивает вас в 2 раза и повышает скорость передвижения на 40%. Применение с Shift уменьшает вас в 2 раза, снижает скорость передвижения на 20% и скорость добычи на 30%, а также сокращает радиус обнаружения мобами на 70%.",
+  "spell.thingsandspells.enlarge_reduce.duration": "Длительность: %s сек."
 }
