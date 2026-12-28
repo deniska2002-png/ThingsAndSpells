@@ -10,7 +10,6 @@ import com.thingsandspells.spell.holy.HolyLightSpell;
 import com.thingsandspells.spell.holy.PriestLuminarySpell;
 import com.thingsandspells.spell.nature.EnlargeReduceSpell;
 import com.thingsandspells.spell.nature.FrogTransformationSpell;
-import com.thingsandspells.spell.nature.MeldIntoStoneSpell;
 import com.thingsandspells.spell.nature.NatureGrowthSpell;
 import com.thingsandspells.spell.nature.NatureWeatherSpell;
 import com.thingsandspells.spell.nature.ThornWhipSpell;
@@ -47,8 +46,6 @@ public class ModSpells {
             SPELLS.register("hellish_rebuke", HellishRebukeSpell::new);
     public static final Supplier<AbstractSpell> COMPELLED_DUEL =
             SPELLS.register("compelled_duel", CompelledDuelSpell::new);
-    public static final Supplier<AbstractSpell> MELD_INTO_STONE =
-            SPELLS.register("meld_into_stone", MeldIntoStoneSpell::new);
     public static final Supplier<AbstractSpell> ENLARGE_REDUCE =
             SPELLS.register("enlarge_reduce", EnlargeReduceSpell::new);
 }
