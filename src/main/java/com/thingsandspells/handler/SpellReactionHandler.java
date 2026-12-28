@@ -31,6 +31,15 @@ public final class SpellReactionHandler {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
 
+        // True invisibility normally ends when its owner attacks. End the whole
+        // stone-meld state as well, so the player is never left phased but visible.
+        Entity damageOwner = event.getSource().getEntity();
+        if (damageOwner instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.STONE_MERGE)) {
+            attacker.removeEffect(ModEffects.STONE_MERGE);
+            attacker.removeEffect(MobEffectRegistry.TRUE_INVISIBILITY);
+            attacker.removeEffect(MobEffects.DAMAGE_RESISTANCE);
+        }
+
         // The hit breaks the meld, but the stone's protection absorbs most of that hit.
         if (victim.hasEffect(ModEffects.STONE_MERGE)) {
             event.setAmount(event.getAmount() * 0.10F);
