@@ -2,15 +2,13 @@ package com.thingsandspells.spell.fire;
 
 import com.thingsandspells.ThingsAndSpells;
 import com.thingsandspells.registry.ModEffects;
-import com.thingsandspells.util.SpellVisuals;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
-import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
-import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -67,12 +65,11 @@ public class HellishRebukeSpell extends AbstractSpell {
 
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = caster.position().add(0, caster.getBbHeight() * 0.55D, 0);
-            MagicManager.spawnParticles(serverLevel,
-                    new BlastwaveParticleOptions(0.20F, 0.92F, 0.28F, 1.35F),
-                    center.x, center.y, center.z, 1, 0, 0, 0, 0, true);
-            MagicManager.spawnParticles(serverLevel,
-                    new SparkParticleOptions(0.20F, 0.92F, 0.28F),
-                    center.x, center.y, center.z, 28, 0.45D, 0.55D, 0.45D, 0.08D, true);
+            // A brief ignition burst announces the effect; the custom status effect maintains the aura.
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.FLAME,
+                    center.x, center.y, center.z, 32, 0.45D, 0.55D, 0.45D, 0.035D, true);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.SMOKE,
+                    center.x, center.y + 0.45D, center.z, 10, 0.3D, 0.3D, 0.3D, 0.015D, true);
             serverLevel.playSound(null, caster.blockPosition(), SoundRegistry.FIRE_IMPACT.get(),
                     SoundSource.PLAYERS, 0.9F, 0.85F);
         }
