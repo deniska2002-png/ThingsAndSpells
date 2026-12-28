@@ -1,6 +1,8 @@
 
 package com.thingsandspells.client;
 
+import com.thingsandspells.ThingsAndSpells;
+
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
