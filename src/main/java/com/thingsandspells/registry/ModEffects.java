@@ -1,6 +1,8 @@
 package com.thingsandspells.registry;
 
 import com.thingsandspells.ThingsAndSpells;
+import com.thingsandspells.effect.DuelMarkEffect;
+import com.thingsandspells.effect.HellishRebukeReadyEffect;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -17,11 +19,11 @@ public class ModEffects {
 
     public static final DeferredHolder<MobEffect, MobEffect> HELLISH_REBUKE_READY =
             MOB_EFFECTS.register("hellish_rebuke_ready",
-                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x35C95A) {});
+                    () -> new HellishRebukeReadyEffect(MobEffectCategory.BENEFICIAL, 0xFF5A12));
 
     public static final DeferredHolder<MobEffect, MobEffect> DUEL_MARK =
             MOB_EFFECTS.register("duel_mark",
-                    () -> new MobEffect(MobEffectCategory.HARMFUL, 0xE6B84A) {});
+                    () -> new DuelMarkEffect(MobEffectCategory.HARMFUL, 0xE6B84A));
 
     public static final DeferredHolder<MobEffect, MobEffect> STONE_MERGE =
             MOB_EFFECTS.register("stone_merge",
