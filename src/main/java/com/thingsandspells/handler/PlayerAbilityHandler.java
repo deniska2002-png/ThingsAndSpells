@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,45 +38,67 @@ public final class PlayerAbilityHandler {
     private PlayerAbilityHandler() {}
 
     private static final class PhaseState {
+        private final Vec3 safeStartingPosition;
         private Vec3 lastInsideStone;
         private boolean enteredStone;
+
+        private PhaseState(Vec3 safeStartingPosition) {
+            this.safeStartingPosition = safeStartingPosition;
+        }
+    }
+
+    /**
+     * Called by MeldIntoStoneSpell on the server. The slight downward movement
+     * puts the player's bounding box into the stone floor immediately.
+     */
+    public static void beginStonePhase(Player player) {
+        if (player.level().isClientSide()) return;
+        Vec3 safeStart = player.position();
+        PhaseState state = new PhaseState(safeStart);
+        PHASING.put(player.getUUID(), state);
+        player.noPhysics = true;
+        player.teleportTo(safeStart.x, safeStart.y - 0.15D, safeStart.z);
+        if (intersectsStone(player)) {
+            state.enteredStone = true;
+            state.lastInsideStone = player.position();
+        }
     }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide()) {
-            updateNoPhysics(player);
+            player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
+            updateSizeAttributes(player);
             return;
         }
 
         updateSizeAttributes(player);
         updateStoneMeld(player);
 
-        if (player.tickCount % 10 == 0 && player.hasEffect(ModEffects.SIZE_SHIFT)
+        if (player.tickCount % 5 == 0 && player.hasEffect(ModEffects.SIZE_SHIFT)
                 && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 1) {
-            for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(64.0D))) {
-                if (mob.getTarget() == player) {
-                    double reducedRange = mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 0.30D;
-                    if (mob.distanceToSqr(player) > reducedRange * reducedRange) {
-                        mob.setTarget(null);
-                    }
+            for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(128.0D))) {
+                if (mob.getTarget() == player && outsideReducedDetectionRange(mob, player)) {
+                    mob.setTarget(null);
                 }
             }
         }
     }
 
-    private static void updateNoPhysics(Player player) {
-        // The client must mirror the no-clip state too, otherwise local movement
-        // still collides with stone even though the server allows phasing.
-        player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
+    private static boolean outsideReducedDetectionRange(Mob mob, Player player) {
+        double reducedRange = mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 0.30D;
+        return mob.distanceToSqr(player) > reducedRange * reducedRange;
     }
 
     private static void updateSizeAttributes(Player player) {
         MobEffectInstance effect = player.getEffect(ModEffects.SIZE_SHIFT);
         int mode = effect == null ? -1 : effect.getAmplifier();
+
+        // Scale attribute is multiplicative: +1.0 makes the player 2x;
+        // -0.6 makes the player 0.4x (2.5 times smaller).
         applyModifier(player.getAttribute(Attributes.SCALE), SCALE_MODIFIER,
-                mode == 0 ? 1.0D : mode == 1 ? -0.5D : 0.0D);
+                mode == 0 ? 1.0D : mode == 1 ? -0.60D : 0.0D);
         applyModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_MODIFIER,
                 mode == 0 ? 0.40D : mode == 1 ? -0.20D : 0.0D);
         applyModifier(player.getAttribute(Attributes.BLOCK_BREAK_SPEED), MINING_MODIFIER,
@@ -98,14 +121,19 @@ public final class PlayerAbilityHandler {
             if (ended != null) {
                 player.noPhysics = false;
                 Vec3 safe = findSafeExit(player, player.position());
+                if (safe == null) safe = findSafeExit(player, ended.safeStartingPosition);
+                if (safe == null) safe = ended.safeStartingPosition;
                 player.teleportTo(safe.x, safe.y, safe.z);
                 player.setDeltaMovement(Vec3.ZERO);
+                player.fallDistance = 0;
+            } else {
+                player.noPhysics = false;
             }
             return;
         }
 
         player.noPhysics = true;
-        PhaseState state = PHASING.computeIfAbsent(id, ignored -> new PhaseState());
+        PhaseState state = PHASING.computeIfAbsent(id, ignored -> new PhaseState(player.position()));
         if (intersectsStone(player)) {
             state.enteredStone = true;
             state.lastInsideStone = player.position();
@@ -113,7 +141,22 @@ public final class PlayerAbilityHandler {
             Vec3 last = state.lastInsideStone;
             player.teleportTo(last.x, last.y, last.z);
             player.setDeltaMovement(Vec3.ZERO);
+        } else {
+            // If the player has not entered the stone yet, keep them embedded
+            // in the original stone floor rather than allowing an early escape.
+            Vec3 start = state.safeStartingPosition;
+            player.teleportTo(start.x, start.y - 0.15D, start.z);
+            player.setDeltaMovement(Vec3.ZERO);
         }
+    }
+
+    private static boolean isPhaseStone(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                || state.is(net.minecraft.tags.BlockTags.BASE_STONE_NETHER)
+                || state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE)
+                || state.is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)
+                || state.is(net.minecraft.world.level.block.Blocks.NETHERRACK)
+                || state.is(net.minecraft.world.level.block.Blocks.END_STONE);
     }
 
     private static boolean intersectsStone(Player player) {
@@ -122,27 +165,30 @@ public final class PlayerAbilityHandler {
         BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             BlockState state = player.level().getBlockState(pos);
-            if (state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
-                    || state.is(net.minecraft.world.level.block.Blocks.COBBLESTONE)
-                    || state.is(net.minecraft.world.level.block.Blocks.STONE_BRICKS)
-                    || state.is(net.minecraft.world.level.block.Blocks.NETHERRACK)
-                    || state.is(net.minecraft.world.level.block.Blocks.END_STONE)) {
-                if (!state.getCollisionShape(player.level(), pos).isEmpty()) return true;
+            if (isPhaseStone(state) && !state.getCollisionShape(player.level(), pos).isEmpty()) {
+                return true;
             }
         }
         return false;
     }
 
+    /**
+     * Search outward in expanding horizontal rings and vertical layers.
+     * A valid exit needs solid ground and enough collision-free room for the
+     * player's current (possibly scaled) hitbox.
+     */
+    @org.jetbrains.annotations.Nullable
     private static Vec3 findSafeExit(Player player, Vec3 origin) {
         BlockPos center = BlockPos.containing(origin);
-        for (int radius = 0; radius <= 10; radius++) {
-            for (int dy = -4; dy <= 6; dy++) {
+        for (int radius = 0; radius <= 32; radius++) {
+            for (int dy = -16; dy <= 24; dy++) {
                 for (int dx = -radius; dx <= radius; dx++) {
                     for (int dz = -radius; dz <= radius; dz++) {
                         if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
                         BlockPos feet = center.offset(dx, dy, dz);
                         BlockPos floor = feet.below();
-                        if (!player.level().getBlockState(floor).isFaceSturdy(player.level(), floor, Direction.UP)) continue;
+                        if (!player.level().getBlockState(floor)
+                                .isFaceSturdy(player.level(), floor, Direction.UP)) continue;
                         Vec3 candidate = new Vec3(feet.getX() + 0.5D, feet.getY(), feet.getZ() + 0.5D);
                         AABB moved = player.getBoundingBox().move(candidate.subtract(player.position()));
                         if (player.level().noCollision(player, moved)) return candidate;
@@ -150,7 +196,7 @@ public final class PlayerAbilityHandler {
                 }
             }
         }
-        return origin;
+        return null;
     }
 
     @SubscribeEvent
@@ -160,8 +206,7 @@ public final class PlayerAbilityHandler {
         if (!(target instanceof Player player)) return;
         MobEffectInstance size = player.getEffect(ModEffects.SIZE_SHIFT);
         if (size == null || size.getAmplifier() != 1) return;
-        double reducedRange = mob.getAttributeValue(Attributes.FOLLOW_RANGE) * 0.30D;
-        if (mob.distanceToSqr(player) > reducedRange * reducedRange) {
+        if (outsideReducedDetectionRange(mob, player)) {
             event.setNewAboutToBeSetTarget(null);
         }
     }
@@ -170,23 +215,31 @@ public final class PlayerAbilityHandler {
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
         if (EXTRA_BLOCK_BREAK.get() || event.isCanceled()) return;
         Player player = event.getPlayer();
-        if (!player.hasEffect(ModEffects.SIZE_SHIFT) || player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() != 0) return;
+        MobEffectInstance size = player.getEffect(ModEffects.SIZE_SHIFT);
+        if (size == null || size.getAmplifier() != 0) return;
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
         BlockState original = event.getState();
-        if (!player.hasCorrectToolForDrops(original, level, event.getPos())) return;
-
         BlockPos origin = event.getPos();
-        int broken = 0;
+        if (!player.hasCorrectToolForDrops(original, level, origin)) return;
+
+        int extraBroken = 0;
         try {
             EXTRA_BLOCK_BREAK.set(true);
             for (BlockPos candidate : BlockPos.withinManhattan(origin, 1, 1, 1)) {
-                if (candidate.equals(origin) || broken >= 3) continue;
-                BlockState state = level.getBlockState(candidate);
-                if (state.isAir() || !state.is(original.getBlock())) continue;
-                if (!player.hasCorrectToolForDrops(state, level, candidate)) continue;
-                if (!level.getBlockState(candidate).getFluidState().isEmpty()) continue;
-                if (level.destroyBlock(candidate, true, player)) broken++;
+                if (candidate.equals(origin) || extraBroken >= 3) continue;
+
+                BlockState candidateState = level.getBlockState(candidate);
+                if (candidateState.isAir() || candidateState.getBlock() != original.getBlock()) continue;
+                if (candidateState.hasBlockEntity()) continue;
+                if (!player.hasCorrectToolForDrops(candidateState, level, candidate)) continue;
+
+                // Destroy with normal drops, and apply durability for each
+                // additional block just as if it had been mined with the tool.
+                if (level.destroyBlock(candidate, true, player)) {
+                    extraBroken++;
+                    player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+                }
             }
         } finally {
             EXTRA_BLOCK_BREAK.set(false);
