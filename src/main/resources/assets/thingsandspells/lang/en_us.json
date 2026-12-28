@@ -43,6 +43,6 @@
   "spell.thingsandspells.meld_into_stone.guide": "While standing on stone, become truly invisible and phase through stone for 8 seconds. You can move inside stone but cannot pass through other solid blocks or leave the stone. You emerge at the nearest safe position when the spell ends. Resistance VI reduces the hit that breaks the effect by 90%.",
   "spell.thingsandspells.meld_into_stone.duration": "Duration: %s seconds",
   "spell.thingsandspells.enlarge_reduce": "Enlarge / Reduce",
-  "spell.thingsandspells.enlarge_reduce.guide": "Cast normally to double your size and increase movement speed by 40%. Sneak-cast to reduce your size to 40% of normal (2.5 times smaller), reduce movement speed by 20% and mining speed by 30%, and reduce hostile mobs' detection range by 70%.",
+  "spell.thingsandspells.enlarge_reduce.guide": "Cast normally to double your size and increase movement speed by 40%. Sneak-cast to smoothly shrink to 25% of normal size (four times smaller), reduce movement speed by 20% and mining speed by 30%, and reduce hostile mobs' detection range by 70%. Enlarge grants +2 blocks of block and entity interaction reach and lets you step up one-block ledges without jumping.",
   "spell.thingsandspells.enlarge_reduce.duration": "Duration: %s seconds"
 }
