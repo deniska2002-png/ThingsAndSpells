@@ -174,7 +174,7 @@ public final class PlayerAbilityHandler {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
         BlockState original = event.getState();
-        if (!player.hasCorrectToolForDrops(original)) return;
+        if (!player.hasCorrectToolForDrops(original, level, event.getPos())) return;
 
         BlockPos origin = event.getPos();
         int broken = 0;
@@ -184,7 +184,7 @@ public final class PlayerAbilityHandler {
                 if (candidate.equals(origin) || broken >= 3) continue;
                 BlockState state = level.getBlockState(candidate);
                 if (state.isAir() || !state.is(original.getBlock())) continue;
-                if (!player.hasCorrectToolForDrops(state)) continue;
+                if (!player.hasCorrectToolForDrops(state, level, candidate)) continue;
                 if (!level.getBlockState(candidate).getFluidState().isEmpty()) continue;
                 if (level.destroyBlock(candidate, true, player)) broken++;
             }
