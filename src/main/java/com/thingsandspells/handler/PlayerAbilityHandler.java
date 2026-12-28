@@ -36,6 +36,7 @@ public final class PlayerAbilityHandler {
     private static final Map<UUID, Double> CURRENT_SCALE = new HashMap<>();
     private static final ResourceLocation BLOCK_REACH_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "enlarge_block_reach");
     private static final ResourceLocation ENTITY_REACH_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "enlarge_entity_reach");
+    private static final ResourceLocation STEP_HEIGHT_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "enlarge_step_height");
     private static final ThreadLocal<Boolean> EXTRA_BLOCK_BREAK = ThreadLocal.withInitial(() -> false);
 
     private PlayerAbilityHandler() {}
@@ -83,14 +84,10 @@ public final class PlayerAbilityHandler {
         Player player = event.getEntity();
         if (player.level().isClientSide()) {
             updateSizeAttributes(player);
-            player.maxUpStep = player.hasEffect(ModEffects.SIZE_SHIFT)
-                    && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 0 ? 1.0F : 0.6F;
             return;
         }
 
         updateSizeAttributes(player);
-        player.maxUpStep = player.hasEffect(ModEffects.SIZE_SHIFT)
-                && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 0 ? 1.0F : 0.6F;
         updateStoneMeld(player);
 
         if (player.tickCount % 5 == 0 && player.hasEffect(ModEffects.SIZE_SHIFT)
@@ -131,6 +128,9 @@ public final class PlayerAbilityHandler {
                 mode == 0 ? 2.0D : 0.0D);
         applyModifier(player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE), ENTITY_REACH_MODIFIER,
                 mode == 0 ? 2.0D : 0.0D);
+        // The default step height is 0.6 blocks; +0.4 lets enlarged players step up 1 block.
+        applyModifier(player.getAttribute(Attributes.STEP_HEIGHT), STEP_HEIGHT_MODIFIER,
+                mode == 0 ? 0.4D : 0.0D);
     }
 
     private static void applyModifier(AttributeInstance attribute, ResourceLocation id, double amount) {
@@ -139,6 +139,7 @@ public final class PlayerAbilityHandler {
         if (amount != 0.0D) {
             attribute.addTransientModifier(new AttributeModifier(id, amount,
                     id.equals(BLOCK_REACH_MODIFIER) || id.equals(ENTITY_REACH_MODIFIER)
+                            || id.equals(STEP_HEIGHT_MODIFIER)
                             ? AttributeModifier.Operation.ADD_VALUE
                             : AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
