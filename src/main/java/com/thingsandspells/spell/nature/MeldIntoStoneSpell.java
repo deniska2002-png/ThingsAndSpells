@@ -11,7 +11,6 @@ import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -83,10 +82,9 @@ public class MeldIntoStoneSpell extends AbstractSpell {
                 DURATION_TICKS, 0, false, false, true));
         caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,
                 DURATION_TICKS, 0, false, false, false));
+        // Resistance V reduces incoming damage by 80% while the player is phased.
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
-                DURATION_TICKS, 2, false, false, false));
-        caster.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,
-                DURATION_TICKS, 10, false, false, false));
+                DURATION_TICKS, 4, false, false, false));
 
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = caster.position().add(0, 0.1D, 0);
