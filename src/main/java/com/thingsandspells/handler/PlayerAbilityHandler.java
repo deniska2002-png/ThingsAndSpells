@@ -67,11 +67,21 @@ public final class PlayerAbilityHandler {
         }
     }
 
+    /**
+     * Apply phase collision state before vanilla movement and collision handling.
+     * Doing this in Post is too late: the client can resolve block collisions
+     * for one tick and then be snapped back, which appears as camera jitter.
+     */
+    @SubscribeEvent
+    public static void onPlayerTickPre(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         if (player.level().isClientSide()) {
-            player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
             updateSizeAttributes(player);
             player.maxUpStep = player.hasEffect(ModEffects.SIZE_SHIFT)
                     && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 0 ? 1.0F : 0.6F;
