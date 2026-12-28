@@ -68,7 +68,7 @@ public final class PlayerAbilityHandler {
     private static void updateNoPhysics(Player player) {
         // The client must mirror the no-clip state too, otherwise local movement
         // still collides with stone even though the server allows phasing.
-        player.setNoPhysics(player.hasEffect(ModEffects.STONE_MERGE));
+        player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
     }
 
     private static void updateSizeAttributes(Player player) {
@@ -96,7 +96,7 @@ public final class PlayerAbilityHandler {
         if (!player.hasEffect(ModEffects.STONE_MERGE)) {
             PhaseState ended = PHASING.remove(id);
             if (ended != null) {
-                player.setNoPhysics(false);
+                player.noPhysics = false;
                 Vec3 safe = findSafeExit(player, player.position());
                 player.teleportTo(safe.x, safe.y, safe.z);
                 player.setDeltaMovement(Vec3.ZERO);
@@ -104,7 +104,7 @@ public final class PlayerAbilityHandler {
             return;
         }
 
-        player.setNoPhysics(true);
+        player.noPhysics = true;
         PhaseState state = PHASING.computeIfAbsent(id, ignored -> new PhaseState());
         if (intersectsStone(player)) {
             state.enteredStone = true;
