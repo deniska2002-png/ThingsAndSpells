@@ -83,15 +83,14 @@ public class ThornWhipSpell extends AbstractSpell {
         Vec3 start = caster.getEyePosition();
         Vec3 end = target.getBoundingBox().getCenter();
 
-        // Iron's Spells trace particles form a continuous, directional green vine lash.
+        // A single directional Iron's Spells trace creates one continuous lash.
+        // Spawning traces at many points along the line creates disconnected streaks.
         Vector3f destination = new Vector3f((float) end.x, (float) end.y, (float) end.z);
         TraceParticleOptions vineTrace = new TraceParticleOptions(destination,
-                new Vector3f(0.20F, 0.78F, 0.24F));
-        for (int i = 0; i <= 18; i++) {
-            Vec3 point = start.lerp(end, i / 18.0D);
-            serverLevel.sendParticles(vineTrace,
-                    point.x, point.y, point.z, 1, 0.0D, 0.0D, 0.0D, 3.4D);
-        }
+                new Vector3f(0.12F, 0.62F, 0.16F));
+        double travelSpeed = start.distanceTo(end) / 4.0D;
+        serverLevel.sendParticles(vineTrace,
+                start.x, start.y, start.z, 1, 0.0D, 0.0D, 0.0D, travelSpeed);
 
         float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         if (target.hurt(caster.damageSources().magic(), damage)) {
@@ -103,9 +102,6 @@ public class ThornWhipSpell extends AbstractSpell {
                         pull.z * strength);
             }
 
-            Vec3 impact = target.getBoundingBox().getCenter();
-            serverLevel.sendParticles(vineTrace,
-                    impact.x, impact.y, impact.z, 8, 0.22D, 0.25D, 0.22D, 1.8D);
         }
 
         serverLevel.playSound(null, target.blockPosition(), SoundRegistry.FORCE_IMPACT.get(),
