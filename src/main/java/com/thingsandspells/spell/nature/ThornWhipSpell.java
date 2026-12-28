@@ -7,9 +7,8 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
-import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
-import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -22,16 +21,18 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class ThornWhipSpell extends AbstractSpell {
     private static final int BASE_DAMAGE = 6;
+    private static final int MAX_LEVEL = 5;
     private static final double RANGE = 30.0D;
     private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "thorn_whip");
     private final DefaultConfig config = new DefaultConfig()
             .setMinRarity(SpellRarity.COMMON)
             .setSchoolResource(SchoolRegistry.NATURE_RESOURCE)
-            .setMaxLevel(1)
+            .setMaxLevel(MAX_LEVEL)
             .setCooldownSeconds(1)
             .build();
 
@@ -42,12 +43,23 @@ public class ThornWhipSpell extends AbstractSpell {
         this.baseSpellPower = BASE_DAMAGE;
     }
 
+    private float bonusDamage(int spellLevel) {
+        return (Math.max(1, Math.min(MAX_LEVEL, spellLevel)) - 1) * 1.5F;
+    }
+
+    private double pullStrength(int spellLevel) {
+        return 0.95D + (Math.max(1, Math.min(MAX_LEVEL, spellLevel)) - 1) * 0.25D;
+    }
+
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, @Nullable LivingEntity caster) {
+        float damage = caster == null
+                ? BASE_DAMAGE + bonusDamage(spellLevel)
+                : getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         return List.of(
-                Component.translatable("ui.irons_spellbooks.damage",
-                        caster == null ? BASE_DAMAGE : getSpellPower(spellLevel, caster)),
-                Component.translatable("spell.thingsandspells.thorn_whip.pull", 3)
+                Component.translatable("ui.irons_spellbooks.damage", damage),
+                Component.translatable("spell.thingsandspells.thorn_whip.pull",
+                        String.format(Locale.ROOT, "%.2f", pullStrength(spellLevel)))
         );
     }
 
@@ -70,29 +82,37 @@ public class ThornWhipSpell extends AbstractSpell {
 
         Vec3 start = caster.getEyePosition();
         Vec3 end = target.getBoundingBox().getCenter();
-        SparkParticleOptions thornSpark = new SparkParticleOptions(0.30F, 0.82F, 0.24F);
-        for (int i = 0; i <= 16; i++) {
-            Vec3 point = start.lerp(end, i / 16.0D);
-            MagicManager.spawnParticles(serverLevel, thornSpark,
-                    point.x, point.y, point.z, 1, 0, 0, 0, 0, true);
+
+        // A visible thorny trail: sharp impact motes mixed with green nature particles.
+        for (int i = 0; i <= 24; i++) {
+            Vec3 point = start.lerp(end, i / 24.0D);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.CRIT,
+                    point.x, point.y, point.z, 1, 0.015D, 0.015D, 0.015D, 0.01D, true);
+            if (i % 2 == 0) {
+                MagicManager.spawnParticles(serverLevel, ParticleTypes.COMPOSTER,
+                        point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.01D, true);
+            }
         }
 
-        float damage = getSpellPower(spellLevel, caster);
+        float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         if (target.hurt(caster.damageSources().magic(), damage)) {
-            // Large creatures are too heavy for the vine to pull.
             if (target.getBbWidth() <= 1.5F && target.getBbHeight() <= 2.5F) {
                 Vec3 pull = new Vec3(caster.getX() - target.getX(), 0.0D,
                         caster.getZ() - target.getZ()).normalize();
-                target.push(pull.x * 0.95D, 0.16D, pull.z * 0.95D);
+                double strength = pullStrength(spellLevel);
+                target.push(pull.x * strength, 0.16D + (spellLevel - 1) * 0.035D,
+                        pull.z * strength);
             }
+
             Vec3 impact = target.getBoundingBox().getCenter();
-            MagicManager.spawnParticles(serverLevel,
-                    new BlastwaveParticleOptions(0.30F, 0.82F, 0.24F, 1.1F),
-                    impact.x, impact.y, impact.z, 1, 0, 0, 0, 0, true);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.CRIT,
+                    impact.x, impact.y, impact.z, 20, 0.35D, 0.45D, 0.35D, 0.08D, true);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.COMPOSTER,
+                    impact.x, impact.y, impact.z, 14, 0.3D, 0.35D, 0.3D, 0.04D, true);
         }
 
         serverLevel.playSound(null, target.blockPosition(), SoundRegistry.FORCE_IMPACT.get(),
-                SoundSource.PLAYERS, 0.8F, 1.25F);
+                SoundSource.PLAYERS, 0.8F, 1.25F - (spellLevel - 1) * 0.04F);
         super.onCast(level, spellLevel, caster, source, data);
     }
 }
