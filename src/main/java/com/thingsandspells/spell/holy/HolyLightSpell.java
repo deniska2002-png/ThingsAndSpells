@@ -1,5 +1,5 @@
 
-package com.thingsandspells.spell;
+package com.thingsandspells.spell.holy;
 
 import com.thingsandspells.ThingsAndSpells;
 import com.thingsandspells.handler.SpellVisuals;

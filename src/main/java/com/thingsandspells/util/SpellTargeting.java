@@ -1,4 +1,4 @@
-package com.thingsandspells.handler;
+package com.thingsandspells.util;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

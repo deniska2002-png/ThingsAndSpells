@@ -1,4 +1,4 @@
-package com.thingsandspells.handler;
+package com.thingsandspells.util;
 
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;

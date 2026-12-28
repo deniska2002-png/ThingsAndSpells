@@ -3,15 +3,15 @@ package com.thingsandspells.registry;
 
 import com.thingsandspells.ThingsAndSpells;
 
-import com.thingsandspells.spell.EntanglingSmiteSpell;
-import com.thingsandspells.spell.BlazingSmiteSpell;
+import com.thingsandspells.spell.holy.EntanglingSmiteSpell;
+import com.thingsandspells.spell.holy.BlazingSmiteSpell;
 
-import com.thingsandspells.spell.BloodIgniteSpell;
-import com.thingsandspells.spell.NatureGrowthSpell;
-import com.thingsandspells.spell.HolyLightSpell;
-import com.thingsandspells.spell.FrogTransformationSpell;
-import com.thingsandspells.spell.NatureWeatherSpell;
-import com.thingsandspells.spell.PriestLuminarySpell;
+import com.thingsandspells.spell.blood.BloodIgniteSpell;
+import com.thingsandspells.spell.nature.NatureGrowthSpell;
+import com.thingsandspells.spell.holy.HolyLightSpell;
+import com.thingsandspells.spell.nature.FrogTransformationSpell;
+import com.thingsandspells.spell.nature.NatureWeatherSpell;
+import com.thingsandspells.spell.holy.PriestLuminarySpell;
 
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;

@@ -1,8 +1,8 @@
-package com.thingsandspells.spell;
+package com.thingsandspells.spell.nature;
 
 import com.thingsandspells.ThingsAndSpells;
-import com.thingsandspells.handler.SpellTargeting;
-import com.thingsandspells.handler.SpellVisuals;
+import com.thingsandspells.util.SpellTargeting;
+import com.thingsandspells.util.SpellVisuals;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;

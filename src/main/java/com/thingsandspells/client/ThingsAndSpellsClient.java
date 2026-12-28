@@ -1,5 +1,5 @@
 
-package com.thingsandspells;
+package com.thingsandspells.client;
 
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -12,7 +12,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
         bus = EventBusSubscriber.Bus.MOD,
         value = Dist.CLIENT
 )
-public class ExampleModClient {
+public class ThingsAndSpellsClient {
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
