@@ -171,7 +171,7 @@ public final class PlayerAbilityHandler {
             BlockState state = player.level().getBlockState(pos);
             if (!isPhaseStone(state)) continue;
             for (AABB shape : state.getCollisionShape(player.level(), pos).toAabbs()) {
-                if (shape.move(pos).intersects(box)) return true;
+                if (shape.move(pos.getX(), pos.getY(), pos.getZ()).intersects(box)) return true;
             }
         }
         return false;
@@ -185,7 +185,7 @@ public final class PlayerAbilityHandler {
             BlockState state = player.level().getBlockState(pos);
             if (state.isAir() || isPhaseStone(state)) continue;
             for (AABB shape : state.getCollisionShape(player.level(), pos).toAabbs()) {
-                if (shape.move(pos).intersects(box)) return true;
+                if (shape.move(pos.getX(), pos.getY(), pos.getZ()).intersects(box)) return true;
             }
         }
         return false;
