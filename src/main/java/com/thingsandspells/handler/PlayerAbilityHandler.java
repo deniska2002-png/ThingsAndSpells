@@ -130,7 +130,7 @@ public final class PlayerAbilityHandler {
         try {
             EXTRA_BLOCK_BREAK.set(true);
             for (BlockPos candidate : BlockPos.withinManhattan(origin, 1, 1, 1)) {
-                if (candidate.equals(origin) || extraBroken >= 3) continue;
+                if (candidate.equals(origin) || extraBroken >= 4) continue;
 
                 BlockState candidateState = level.getBlockState(candidate);
                 if (candidateState.isAir() || candidateState.getBlock() != original.getBlock()) continue;

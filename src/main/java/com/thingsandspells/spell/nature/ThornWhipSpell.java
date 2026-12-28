@@ -5,6 +5,7 @@ import com.thingsandspells.util.SpellTargeting;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
+import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.particle.TraceParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
@@ -88,9 +89,12 @@ public class ThornWhipSpell extends AbstractSpell {
         Vector3f destination = new Vector3f((float) end.x, (float) end.y, (float) end.z);
         TraceParticleOptions vineTrace = new TraceParticleOptions(destination,
                 new Vector3f(0.12F, 0.62F, 0.16F));
-        double travelSpeed = start.distanceTo(end) / 4.0D;
-        serverLevel.sendParticles(vineTrace,
-                start.x, start.y, start.z, 0, 1.0D, 0.0D, 0.0D, travelSpeed);
+        // Use the Iron's Spells particle manager and spawn exactly one trace
+        // at the caster. The destination is carried by TraceParticleOptions.
+        // A count of zero in vanilla sendParticles uses the offset/speed as
+        // velocity data, which makes this custom trace fail to render reliably.
+        MagicManager.spawnParticles(serverLevel, vineTrace,
+                start.x, start.y, start.z, 1, 0.0D, 0.0D, 0.0D, 0.0D, true);
 
         float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         if (target.hurt(caster.damageSources().magic(), damage)) {
