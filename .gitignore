@@ -1,0 +1,25 @@
+
+# Gradle
+.gradle/
+build/
+
+# Minecraft development
+run/
+runs/
+logs/
+crash-reports/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+out/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.log
+*.tmp

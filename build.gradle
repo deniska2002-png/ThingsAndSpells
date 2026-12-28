@@ -1,0 +1,186 @@
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'idea'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = project.mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+    exclude("**/*.bbmodel")
+    exclude("src/generated/**/.cache")
+}
+
+repositories {
+    maven {
+        name = "Iron's Maven - Release"
+        url = "https://code.redspace.io/releases"
+    }
+
+    maven {
+        name = "Iron's Maven - Snapshots"
+        url = "https://code.redspace.io/snapshots"
+    }
+
+    maven {
+        name = "GeckoLib"
+        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+    }
+
+    maven {
+        name = "Curios API"
+        url = "https://maven.theillusivec4.top"
+    }
+
+    maven {
+        name = "Player Animator"
+        url = "https://maven.kosmx.dev/"
+    }
+
+    maven {
+    name = "CurseMaven"
+    url = "https://www.cursemaven.com"
+}
+
+maven {
+    name = "Modrinth"
+    url = "https://api.modrinth.com/maven"
+}
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom(localRuntime)
+}
+
+dependencies {
+// Iron's Spells 'n Spellbooks
+compileOnly "io.redspace:irons_spellbooks:${project.irons_spells_version}"
+localRuntime "io.redspace:irons_spellbooks:${project.irons_spells_version}"
+
+    // Iron's Lib
+    localRuntime "io.redspace:irons_lib:${project.irons_lib_version}"
+
+// GeckoLib
+compileOnly "software.bernie.geckolib:geckolib-neoforge-1.21.1:${project.geckolib_version}"
+localRuntime "software.bernie.geckolib:geckolib-neoforge-1.21.1:${project.geckolib_version}"
+
+    // Player Animator
+    localRuntime "dev.kosmx.player-anim:player-animation-lib-forge:${project.player_animator_version}"
+
+    // Curios API
+    localRuntime "top.theillusivec4.curios:curios-neoforge:${project.curios_version}+1.21.1"
+
+    // Stamina For Tweakers
+implementation "curse.maven:stamina-for-tweakers-1040808:8578955"
+
+// Cloth Config API
+localRuntime "maven.modrinth:9s6osm5g:izKINKFg"
+}
+
+def generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    def replaceProperties = [
+            minecraft_version      : project.minecraft_version,
+            minecraft_version_range: project.minecraft_version_range,
+            neo_version             : project.neo_version,
+            loader_version_range   : project.loader_version_range,
+            mod_id                  : project.mod_id,
+            mod_name                : project.mod_name,
+            mod_license             : project.mod_license,
+            mod_version             : project.mod_version
+    ]
+
+    inputs.properties(replaceProperties)
+    expand(replaceProperties)
+    from("src/main/templates")
+    into("build/generated/sources/modMetadata")
+}
+
+sourceSets.main.resources.srcDir(generateModMetadata)
+neoForge.ideSyncTask(generateModMetadata)
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+
+    repositories {
+        maven {
+            url = "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+tasks.register("printCompileClasspath") {
+    doLast {
+        project.sourceSets.main.compileClasspath.files.each {
+            println "COMPILE JAR: " + it.absolutePath
+        }
+    }
+}
