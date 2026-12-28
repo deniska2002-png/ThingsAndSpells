@@ -5,7 +5,9 @@ import com.thingsandspells.registry.ModEffects;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
+import io.redspace.ironsspellbooks.registries.MobEffectRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -28,16 +30,18 @@ public final class SpellReactionHandler {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
 
-        // Any real hit breaks the stone meld and restores normal movement.
+        // The hit breaks the meld, but the stone's protection absorbs most of that hit.
         if (victim.hasEffect(ModEffects.STONE_MERGE)) {
+            event.setAmount(event.getAmount() * 0.10F);
             victim.removeEffect(ModEffects.STONE_MERGE);
-            victim.removeEffect(MobEffects.INVISIBILITY);
+            victim.removeEffect(MobEffectRegistry.TRUE_INVISIBILITY);
             victim.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-            victim.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
             Vec3 exit = victim.position().add(0, victim.getBbHeight() * 0.5D, 0);
             MagicManager.spawnParticles(level,
-                    new BlastwaveParticleOptions(0.48F, 0.50F, 0.54F, 1.2F),
-                    exit.x, exit.y, exit.z, 1, 0, 0, 0, 0, true);
+                    new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(victim.blockPosition().below())),
+                    exit.x, exit.y, exit.z, 18, 0.3D, 0.4D, 0.3D, 0.06D, true);
+            MagicManager.spawnParticles(level, ParticleTypes.POOF,
+                    exit.x, exit.y, exit.z, 8, 0.25D, 0.3D, 0.25D, 0.03D, true);
         }
 
         if (REBUKE_DAMAGE.get()) return;
@@ -53,17 +57,17 @@ public final class SpellReactionHandler {
             return;
         }
 
-        // Consume the reaction before dealing damage to prevent recursive chains.
         victim.removeEffect(ModEffects.HELLISH_REBUKE_READY);
         float damage = 11.0F + ready.getAmplifier() * 2.0F;
         Vec3 center = attacker.getBoundingBox().getCenter();
 
         MagicManager.spawnParticles(level,
-                new BlastwaveParticleOptions(0.20F, 0.92F, 0.28F, 1.8F),
+                new BlastwaveParticleOptions(1.0F, 0.22F, 0.025F, 1.8F),
                 center.x, center.y, center.z, 1, 0, 0, 0, 0, true);
-        MagicManager.spawnParticles(level,
-                new SparkParticleOptions(0.20F, 0.92F, 0.28F),
-                center.x, center.y, center.z, 38, 0.55D, 0.7D, 0.55D, 0.08D, true);
+        MagicManager.spawnParticles(level, ParticleTypes.FLAME,
+                center.x, center.y, center.z, 42, 0.55D, 0.65D, 0.55D, 0.09D, true);
+        MagicManager.spawnParticles(level, ParticleTypes.LAVA,
+                center.x, center.y, center.z, 8, 0.35D, 0.45D, 0.35D, 0.02D, true);
 
         REBUKE_DAMAGE.set(true);
         try {
