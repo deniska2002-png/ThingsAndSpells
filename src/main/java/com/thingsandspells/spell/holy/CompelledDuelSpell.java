@@ -8,9 +8,8 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
-import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
-import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -75,19 +74,18 @@ public class CompelledDuelSpell extends AbstractSpell {
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING,
                 DURATION_TICKS, 0, false, false, false));
 
-        // Mobs immediately recognize the caster as their opponent.
         if (target instanceof Mob mob) {
             mob.setTarget(caster);
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            Vec3 center = target.getBoundingBox().getCenter();
-            MagicManager.spawnParticles(serverLevel,
-                    new BlastwaveParticleOptions(0.95F, 0.72F, 0.24F, 1.25F),
-                    center.x, center.y, center.z, 1, 0, 0, 0, 0, true);
-            MagicManager.spawnParticles(serverLevel,
-                    new SparkParticleOptions(0.95F, 0.72F, 0.24F),
-                    center.x, center.y, center.z, 24, 0.4D, 0.6D, 0.4D, 0.06D, true);
+            Vec3 aboveHead = new Vec3(target.getX(), target.getBoundingBox().maxY + 0.35D, target.getZ());
+            // The angry-villager cloud is the visual warning that this creature has been challenged.
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.ANGRY_VILLAGER,
+                    aboveHead.x, aboveHead.y, aboveHead.z, 12, 0.28D, 0.12D, 0.28D, 0.015D, true);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.ENCHANT,
+                    target.getX(), target.getY() + target.getBbHeight() * 0.5D, target.getZ(),
+                    18, 0.35D, 0.45D, 0.35D, 0.2D, true);
             serverLevel.playSound(null, target.blockPosition(), SoundRegistry.FORCE_IMPACT.get(),
                     SoundSource.PLAYERS, 0.8F, 0.9F);
         }
