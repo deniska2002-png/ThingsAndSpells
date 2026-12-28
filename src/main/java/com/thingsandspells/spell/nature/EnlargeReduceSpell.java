@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Optional;
@@ -61,7 +62,7 @@ public class EnlargeReduceSpell extends AbstractSpell {
 
         if (level instanceof ServerLevel serverLevel) {
             Vec3 pos = player.position().add(0, player.getBbHeight() * 0.5D, 0);
-            SpellVisuals.burst(serverLevel, pos, shrinking ? 0x8CCBDA : 0xD6A65C, shrinking ? 1.2F : 2.2F);
+            SpellVisuals.burst(serverLevel, pos, shrinking ? new Vector3f(0.48F, 0.78F, 0.84F) : new Vector3f(0.84F, 0.62F, 0.32F), shrinking ? 1.2F : 2.2F);
             SpellVisuals.cloud(serverLevel, pos, shrinking ? ParticleTypes.END_ROD : ParticleTypes.CRIT,
                     36, shrinking ? 0.45D : 0.9D, 0.8D, shrinking ? 0.45D : 0.9D, 0.025D);
         }
