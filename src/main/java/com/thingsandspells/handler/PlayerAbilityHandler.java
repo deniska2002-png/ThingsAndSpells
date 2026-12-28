@@ -134,10 +134,14 @@ public final class PlayerAbilityHandler {
 
         player.noPhysics = true;
         PhaseState state = PHASING.computeIfAbsent(id, ignored -> new PhaseState(player.position()));
-        if (intersectsStone(player)) {
+        boolean insideStone = intersectsStone(player);
+        boolean insideForbiddenSolid = intersectsForbiddenSolid(player);
+        if (insideStone && !insideForbiddenSolid) {
             state.enteredStone = true;
             state.lastInsideStone = player.position();
         } else if (state.enteredStone && state.lastInsideStone != null) {
+            // noPhysics is needed to move through stone, so explicitly reject
+            // positions intersecting any other solid block.
             Vec3 last = state.lastInsideStone;
             player.teleportTo(last.x, last.y, last.z);
             player.setDeltaMovement(Vec3.ZERO);
@@ -165,8 +169,23 @@ public final class PlayerAbilityHandler {
         BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             BlockState state = player.level().getBlockState(pos);
-            if (isPhaseStone(state) && !state.getCollisionShape(player.level(), pos).isEmpty()) {
-                return true;
+            if (!isPhaseStone(state)) continue;
+            for (AABB shape : state.getCollisionShape(player.level(), pos).toAabbs()) {
+                if (shape.move(pos).intersects(box)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean intersectsForbiddenSolid(Player player) {
+        AABB box = player.getBoundingBox().inflate(-0.02D);
+        BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
+        BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            BlockState state = player.level().getBlockState(pos);
+            if (state.isAir() || isPhaseStone(state)) continue;
+            for (AABB shape : state.getCollisionShape(player.level(), pos).toAabbs()) {
+                if (shape.move(pos).intersects(box)) return true;
             }
         }
         return false;
