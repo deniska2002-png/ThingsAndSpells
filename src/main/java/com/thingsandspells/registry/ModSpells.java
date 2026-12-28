@@ -8,6 +8,7 @@ import com.thingsandspells.spell.holy.CompelledDuelSpell;
 import com.thingsandspells.spell.holy.EntanglingSmiteSpell;
 import com.thingsandspells.spell.holy.HolyLightSpell;
 import com.thingsandspells.spell.holy.PriestLuminarySpell;
+import com.thingsandspells.spell.nature.EnlargeReduceSpell;
 import com.thingsandspells.spell.nature.FrogTransformationSpell;
 import com.thingsandspells.spell.nature.MeldIntoStoneSpell;
 import com.thingsandspells.spell.nature.NatureGrowthSpell;
@@ -48,4 +49,6 @@ public class ModSpells {
             SPELLS.register("compelled_duel", CompelledDuelSpell::new);
     public static final Supplier<AbstractSpell> MELD_INTO_STONE =
             SPELLS.register("meld_into_stone", MeldIntoStoneSpell::new);
+    public static final Supplier<AbstractSpell> ENLARGE_REDUCE =
+            SPELLS.register("enlarge_reduce", EnlargeReduceSpell::new);
 }
