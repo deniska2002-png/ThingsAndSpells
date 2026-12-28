@@ -5,9 +5,7 @@ import com.thingsandspells.util.SpellTargeting;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.api.spells.*;
-import io.redspace.ironsspellbooks.particle.TraceParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,8 +15,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.particles.DustParticleOptions;
 import org.joml.Vector3f;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -84,17 +83,43 @@ public class ThornWhipSpell extends AbstractSpell {
         Vec3 start = caster.getEyePosition();
         Vec3 end = target.getBoundingBox().getCenter();
 
-        // A single directional Iron's Spells trace creates one continuous lash.
-        // Spawning traces at many points along the line creates disconnected streaks.
-        Vector3f destination = new Vector3f((float) end.x, (float) end.y, (float) end.z);
-        TraceParticleOptions vineTrace = new TraceParticleOptions(destination,
-                new Vector3f(0.12F, 0.62F, 0.16F));
-        // Use the Iron's Spells particle manager and spawn exactly one trace
-        // at the caster. The destination is carried by TraceParticleOptions.
-        // A count of zero in vanilla sendParticles uses the offset/speed as
-        // velocity data, which makes this custom trace fail to render reliably.
-        MagicManager.spawnParticles(serverLevel, vineTrace,
-                start.x, start.y, start.z, 1, 0.0D, 0.0D, 0.0D, 0.0D, true);
+        // Draw a bright, continuous vine-like lash with a thick luminous core,
+        // a darker edge and small alternating thorn barbs. All points follow
+        // the same caster-to-target curve instead of scattering in random directions.
+        Vec3 direction = end.subtract(start);
+        double distance = direction.length();
+        Vec3 forward = direction.normalize();
+        Vec3 side = forward.cross(new Vec3(0.0D, 1.0D, 0.0D));
+        if (side.lengthSqr() < 1.0E-4D) {
+            side = forward.cross(new Vec3(1.0D, 0.0D, 0.0D));
+        }
+        side = side.normalize();
+        DustParticleOptions brightVine = new DustParticleOptions(new Vector3f(0.18F, 1.0F, 0.08F), 1.65F);
+        DustParticleOptions darkVine = new DustParticleOptions(new Vector3f(0.025F, 0.34F, 0.035F), 1.25F);
+        DustParticleOptions thorn = new DustParticleOptions(new Vector3f(0.42F, 1.0F, 0.12F), 1.15F);
+
+        int segments = Math.max(12, (int) (distance / 0.11D));
+        for (int i = 0; i <= segments; i++) {
+            double t = i / (double) segments;
+            Vec3 point = start.add(direction.scale(t))
+                    .add(side.scale(Math.sin(t * Math.PI * 7.0D) * 0.055D));
+            serverLevel.sendParticles(brightVine, point.x, point.y, point.z,
+                    2, 0.018D, 0.018D, 0.018D, 0.0D);
+            Vec3 edge = point.add(side.scale(0.055D));
+            serverLevel.sendParticles(darkVine, edge.x, edge.y, edge.z,
+                    1, 0.0D, 0.0D, 0.0D, 0.0D);
+
+            // Alternating barbs make the trail read as a thorny whip, not a beam.
+            if (i % Math.max(3, segments / Math.max(4, (int) (distance * 1.5D))) == 0 && i > 1) {
+                double barbSide = (i / 3) % 2 == 0 ? 1.0D : -1.0D;
+                Vec3 barb = point.add(side.scale(barbSide * 0.16D)).add(forward.scale(0.08D));
+                serverLevel.sendParticles(thorn, barb.x, barb.y, barb.z,
+                        2, 0.015D, 0.015D, 0.015D, 0.0D);
+            }
+        }
+        // A bright impact flare makes the endpoint easy to read at range.
+        serverLevel.sendParticles(brightVine, end.x, end.y, end.z,
+                18, 0.18D, 0.18D, 0.18D, 0.015D);
 
         float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         if (target.hurt(caster.damageSources().magic(), damage)) {
