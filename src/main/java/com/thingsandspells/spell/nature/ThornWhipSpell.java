@@ -6,9 +6,8 @@ import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
-import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
+import io.redspace.ironsspellbooks.particle.TraceParticleOptions;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -83,15 +83,14 @@ public class ThornWhipSpell extends AbstractSpell {
         Vec3 start = caster.getEyePosition();
         Vec3 end = target.getBoundingBox().getCenter();
 
-        // A visible thorny trail: sharp impact motes mixed with green nature particles.
-        for (int i = 0; i <= 24; i++) {
-            Vec3 point = start.lerp(end, i / 24.0D);
-            MagicManager.spawnParticles(serverLevel, ParticleTypes.CRIT,
-                    point.x, point.y, point.z, 1, 0.015D, 0.015D, 0.015D, 0.01D, true);
-            if (i % 2 == 0) {
-                MagicManager.spawnParticles(serverLevel, ParticleTypes.COMPOSTER,
-                        point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.01D, true);
-            }
+        // Iron's Spells trace particles form a continuous, directional green vine lash.
+        Vector3f destination = new Vector3f((float) end.x, (float) end.y, (float) end.z);
+        TraceParticleOptions vineTrace = new TraceParticleOptions(destination,
+                new Vector3f(0.20F, 0.78F, 0.24F));
+        for (int i = 0; i <= 18; i++) {
+            Vec3 point = start.lerp(end, i / 18.0D);
+            serverLevel.sendParticles(vineTrace,
+                    point.x, point.y, point.z, 1, 0.0D, 0.0D, 0.0D, 3.4D);
         }
 
         float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
@@ -105,10 +104,8 @@ public class ThornWhipSpell extends AbstractSpell {
             }
 
             Vec3 impact = target.getBoundingBox().getCenter();
-            MagicManager.spawnParticles(serverLevel, ParticleTypes.CRIT,
-                    impact.x, impact.y, impact.z, 20, 0.35D, 0.45D, 0.35D, 0.08D, true);
-            MagicManager.spawnParticles(serverLevel, ParticleTypes.COMPOSTER,
-                    impact.x, impact.y, impact.z, 14, 0.3D, 0.35D, 0.3D, 0.04D, true);
+            serverLevel.sendParticles(vineTrace,
+                    impact.x, impact.y, impact.z, 8, 0.22D, 0.25D, 0.22D, 1.8D);
         }
 
         serverLevel.playSound(null, target.blockPosition(), SoundRegistry.FORCE_IMPACT.get(),
