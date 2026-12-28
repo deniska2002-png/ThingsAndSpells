@@ -66,12 +66,9 @@ public final class PlayerAbilityHandler {
     }
 
     private static void updateNoPhysics(Player player) {
-        boolean melding = player.hasEffect(ModEffects.STONE_MERGE);
-        if (melding) {
-            player.setNoPhysics(true);
-        } else if (PHASING.containsKey(player.getUUID())) {
-            player.setNoPhysics(false);
-        }
+        // The client must mirror the no-clip state too, otherwise local movement
+        // still collides with stone even though the server allows phasing.
+        player.setNoPhysics(player.hasEffect(ModEffects.STONE_MERGE));
     }
 
     private static void updateSizeAttributes(Player player) {
