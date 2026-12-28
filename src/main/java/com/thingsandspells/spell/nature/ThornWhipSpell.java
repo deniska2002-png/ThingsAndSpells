@@ -29,8 +29,8 @@ public class ThornWhipSpell extends AbstractSpell {
     private static final int BASE_DAMAGE = 6;
     private static final int MAX_LEVEL = 5;
     private static final double RANGE = 30.0D;
-    private static final int TRACE_PARTICLES_PER_BLOCK = 3;
-    private static final double TRACE_TRAVEL_TICKS = 6.0D;
+    private static final int TRACE_PARTICLES_PER_BLOCK = 5;
+    private static final double TRACE_PARTICLE_SPEED = 0.035D;
 
     private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "thorn_whip");
     private final DefaultConfig config = new DefaultConfig()
@@ -94,20 +94,18 @@ public class ThornWhipSpell extends AbstractSpell {
         Vector3f vineGreen = new Vector3f(0.20F, 1.0F, 0.12F);
 
         // ISB Trace particles are moving textured sprites, not static dots.
-        // Distribute them along one curved path and give each particle enough
-        // travel speed to visibly sweep toward the target.
-        int count = Math.max(18, Math.min(90, (int) Math.ceil(distance * TRACE_PARTICLES_PER_BLOCK)));
+        // Keep the lash dense and deliberately slow. TraceParticle moves once per
+        // client tick, so a distance-scaled speed makes long casts disappear
+        // almost instantly. A fixed low speed keeps the textured trail visible.
+        int count = Math.max(24, Math.min(150, (int) Math.ceil(distance * TRACE_PARTICLES_PER_BLOCK)));
         for (int i = 0; i < count; i++) {
             double t = i / (double) (count - 1);
             double curve = Math.sin(t * Math.PI * 3.0D) * 0.10D;
             Vec3 particleStart = start.add(ray.scale(t)).add(side.scale(curve));
-            double remainingDistance = Math.max(0.35D, distance * (1.0D - t));
-            double speed = remainingDistance / TRACE_TRAVEL_TICKS;
-
             MagicManager.spawnParticles(level,
                     new TraceParticleOptions(destination, vineGreen),
                     particleStart.x, particleStart.y, particleStart.z,
-                    1, 0.0D, 0.0D, 0.0D, speed, true);
+                    1, 0.0D, 0.0D, 0.0D, TRACE_PARTICLE_SPEED, true);
         }
     }
 
