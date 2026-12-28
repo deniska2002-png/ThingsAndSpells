@@ -1,6 +1,7 @@
 package com.thingsandspells.spell.nature;
 
 import com.thingsandspells.ThingsAndSpells;
+import com.thingsandspells.handler.PlayerAbilityHandler;
 import com.thingsandspells.registry.ModEffects;
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -21,6 +22,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,6 +53,7 @@ public class MeldIntoStoneSpell extends AbstractSpell {
         BlockPos floorPos = caster.blockPosition().below();
         BlockState floor = level.getBlockState(floorPos);
         return floor.is(BlockTags.BASE_STONE_OVERWORLD)
+                || floor.is(BlockTags.BASE_STONE_NETHER)
                 || floor.is(Blocks.COBBLESTONE)
                 || floor.is(Blocks.STONE_BRICKS)
                 || floor.is(Blocks.NETHERRACK)
@@ -71,12 +74,12 @@ public class MeldIntoStoneSpell extends AbstractSpell {
 
     @Override
     public boolean checkPreCastConditions(Level level, int spellLevel, LivingEntity caster, MagicData data) {
-        return standingOnStone(level, caster);
+        return caster instanceof Player && standingOnStone(level, caster);
     }
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity caster, CastSource source, MagicData data) {
-        if (!standingOnStone(level, caster)) return;
+        if (!(caster instanceof Player player) || !standingOnStone(level, caster)) return;
 
         caster.addEffect(new MobEffectInstance(ModEffects.STONE_MERGE,
                 DURATION_TICKS, 0, false, false, true));
@@ -85,6 +88,7 @@ public class MeldIntoStoneSpell extends AbstractSpell {
         // Resistance V reduces incoming damage by 80% while the player is phased.
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
                 DURATION_TICKS, 4, false, false, false));
+        PlayerAbilityHandler.beginStonePhase(player);
 
         if (level instanceof ServerLevel serverLevel) {
             Vec3 center = caster.position().add(0, 0.1D, 0);
