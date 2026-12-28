@@ -26,4 +26,8 @@ public class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> STONE_MERGE =
             MOB_EFFECTS.register("stone_merge",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x858A91) {});
+
+    public static final DeferredHolder<MobEffect, MobEffect> SIZE_SHIFT =
+            MOB_EFFECTS.register("size_shift",
+                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC6A66A) {});
 }
