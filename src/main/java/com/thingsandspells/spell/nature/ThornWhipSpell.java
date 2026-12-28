@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class ThornWhipSpell extends AbstractSpell {
-    private static final float BASE_DAMAGE = 6.0F;
+    private static final int BASE_DAMAGE = 6;
     private static final double RANGE = 30.0D;
     private final ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "thorn_whip");
     private final DefaultConfig config = new DefaultConfig()
