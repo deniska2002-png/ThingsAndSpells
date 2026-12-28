@@ -4,7 +4,6 @@
   "effect.thingsandspells.marked_victim.description": "Highlights the affected creature, attracts nearby projectiles to it, and increases damage taken by 5% per level.",
   "effect.thingsandspells.hellish_rebuke_ready": "Hellish Rebuke",
   "effect.thingsandspells.duel_mark": "Challenged",
-  "effect.thingsandspells.stone_merge": "Melded with Stone",
   "effect.thingsandspells.size_shift": "Enlarge / Reduce",
   "spell.thingsandspells.blazing_smite": "Blazing Smite",
   "spell.thingsandspells.blazing_smite.guide": "Call down a searing holy strike, damaging nearby enemies and setting them ablaze.",
@@ -39,9 +38,6 @@
   "spell.thingsandspells.compelled_duel.guide": "Challenge the creature you are looking at. Angry-villager particles hover above it while it is compelled to attack you and suffers Weakness.",
   "spell.thingsandspells.compelled_duel.duration": "Challenge duration: %s seconds",
   "spell.thingsandspells.compelled_duel.range": "Target range: %s blocks",
-  "spell.thingsandspells.meld_into_stone": "Meld into Stone",
-  "spell.thingsandspells.meld_into_stone.guide": "While standing on stone, become truly invisible and phase through stone for 8 seconds. You can move inside stone but cannot pass through other solid blocks or leave the stone. You emerge at the nearest safe position when the spell ends. Resistance VI reduces the hit that breaks the effect by 90%.",
-  "spell.thingsandspells.meld_into_stone.duration": "Duration: %s seconds",
   "spell.thingsandspells.enlarge_reduce": "Enlarge / Reduce",
   "spell.thingsandspells.enlarge_reduce.guide": "Cast normally to double your size and increase movement speed by 40%. Sneak-cast to smoothly shrink to 25% of normal size (four times smaller), reduce movement speed by 20% and mining speed by 30%, and reduce hostile mobs' detection range by 70%. Enlarge grants +2 blocks of block and entity interaction reach and lets you step up one-block ledges without jumping.",
   "spell.thingsandspells.enlarge_reduce.duration": "Duration: %s seconds"
