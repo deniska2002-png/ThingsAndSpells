@@ -33,6 +33,9 @@ public final class PlayerAbilityHandler {
     private static final ResourceLocation SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "size_speed");
     private static final ResourceLocation MINING_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "small_mining_speed");
     private static final Map<UUID, PhaseState> PHASING = new HashMap<>();
+    private static final Map<UUID, Double> CURRENT_SCALE = new HashMap<>();
+    private static final ResourceLocation BLOCK_REACH_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "enlarge_block_reach");
+    private static final ResourceLocation ENTITY_REACH_MODIFIER = ResourceLocation.fromNamespaceAndPath(ThingsAndSpells.MOD_ID, "enlarge_entity_reach");
     private static final ThreadLocal<Boolean> EXTRA_BLOCK_BREAK = ThreadLocal.withInitial(() -> false);
 
     private PlayerAbilityHandler() {}
@@ -95,14 +98,25 @@ public final class PlayerAbilityHandler {
         MobEffectInstance effect = player.getEffect(ModEffects.SIZE_SHIFT);
         int mode = effect == null ? -1 : effect.getAmplifier();
 
-        // Scale attribute is multiplicative: +1.0 makes the player 2x;
-        // -0.6 makes the player 0.4x (2.5 times smaller).
-        applyModifier(player.getAttribute(Attributes.SCALE), SCALE_MODIFIER,
-                mode == 0 ? 1.0D : mode == 1 ? -0.60D : 0.0D);
+        // Smoothly interpolate the scale modifier instead of changing size instantly.
+        // +1.0 means 2x size; -0.75 means 0.25x size (4 times smaller).
+        double targetScale = mode == 0 ? 1.0D : mode == 1 ? -0.75D : 0.0D;
+        double currentScale = CURRENT_SCALE.getOrDefault(player.getUUID(), 0.0D);
+        currentScale += (targetScale - currentScale) * 0.16D;
+        if (Math.abs(targetScale - currentScale) < 0.001D) currentScale = targetScale;
+        if (currentScale == 0.0D && mode == -1) CURRENT_SCALE.remove(player.getUUID());
+        else CURRENT_SCALE.put(player.getUUID(), currentScale);
+        applyModifier(player.getAttribute(Attributes.SCALE), SCALE_MODIFIER, currentScale);
+
         applyModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), SPEED_MODIFIER,
                 mode == 0 ? 0.40D : mode == 1 ? -0.20D : 0.0D);
         applyModifier(player.getAttribute(Attributes.BLOCK_BREAK_SPEED), MINING_MODIFIER,
                 mode == 1 ? -0.30D : 0.0D);
+        // Enlarged players can reach blocks and entities two blocks farther away.
+        applyModifier(player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE), BLOCK_REACH_MODIFIER,
+                mode == 0 ? 2.0D : 0.0D);
+        applyModifier(player.getAttribute(Attributes.ENTITY_INTERACTION_RANGE), ENTITY_REACH_MODIFIER,
+                mode == 0 ? 2.0D : 0.0D);
     }
 
     private static void applyModifier(AttributeInstance attribute, ResourceLocation id, double amount) {
@@ -110,7 +124,9 @@ public final class PlayerAbilityHandler {
         attribute.removeModifier(id);
         if (amount != 0.0D) {
             attribute.addTransientModifier(new AttributeModifier(id, amount,
-                    AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+                    id.equals(BLOCK_REACH_MODIFIER) || id.equals(ENTITY_REACH_MODIFIER)
+                            ? AttributeModifier.Operation.ADD_VALUE
+                            : AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
     }
 
