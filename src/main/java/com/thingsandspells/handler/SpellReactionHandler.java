@@ -5,13 +5,9 @@ import com.thingsandspells.registry.ModEffects;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
-import io.redspace.ironsspellbooks.registries.MobEffectRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -30,29 +26,6 @@ public final class SpellReactionHandler {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level)) return;
-
-        // True invisibility normally ends when its owner attacks. End the whole
-        // stone-meld state as well, so the player is never left phased but visible.
-        Entity damageOwner = event.getSource().getEntity();
-        if (damageOwner instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.STONE_MERGE)) {
-            attacker.removeEffect(ModEffects.STONE_MERGE);
-            attacker.removeEffect(MobEffectRegistry.TRUE_INVISIBILITY);
-            attacker.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-        }
-
-        // The hit breaks the meld, but the stone's protection absorbs most of that hit.
-        if (victim.hasEffect(ModEffects.STONE_MERGE)) {
-            event.setAmount(event.getAmount() * 0.10F);
-            victim.removeEffect(ModEffects.STONE_MERGE);
-            victim.removeEffect(MobEffectRegistry.TRUE_INVISIBILITY);
-            victim.removeEffect(MobEffects.DAMAGE_RESISTANCE);
-            Vec3 exit = victim.position().add(0, victim.getBbHeight() * 0.5D, 0);
-            MagicManager.spawnParticles(level,
-                    new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(victim.blockPosition().below())),
-                    exit.x, exit.y, exit.z, 18, 0.3D, 0.4D, 0.3D, 0.06D, true);
-            MagicManager.spawnParticles(level, ParticleTypes.POOF,
-                    exit.x, exit.y, exit.z, 8, 0.25D, 0.3D, 0.25D, 0.03D, true);
-        }
 
         if (REBUKE_DAMAGE.get()) return;
         MobEffectInstance ready = victim.getEffect(ModEffects.HELLISH_REBUKE_READY);
