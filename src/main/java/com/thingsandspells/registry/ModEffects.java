@@ -25,10 +25,6 @@ public class ModEffects {
             MOB_EFFECTS.register("duel_mark",
                     () -> new DuelMarkEffect(MobEffectCategory.HARMFUL, 0xE6B84A));
 
-    public static final DeferredHolder<MobEffect, MobEffect> STONE_MERGE =
-            MOB_EFFECTS.register("stone_merge",
-                    () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x858A91) {});
-
     public static final DeferredHolder<MobEffect, MobEffect> SIZE_SHIFT =
             MOB_EFFECTS.register("size_shift",
                     () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0xC6A66A) {});
