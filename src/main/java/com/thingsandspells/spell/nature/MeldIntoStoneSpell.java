@@ -9,8 +9,10 @@ import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
-import io.redspace.ironsspellbooks.particle.SparkParticleOptions;
+import io.redspace.ironsspellbooks.registries.MobEffectRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -83,21 +85,21 @@ public class MeldIntoStoneSpell extends AbstractSpell {
 
         caster.addEffect(new MobEffectInstance(ModEffects.STONE_MERGE,
                 DURATION_TICKS, 0, false, false, true));
-        caster.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,
-                DURATION_TICKS, 0, false, false, false));
-        // Resistance V reduces incoming damage by 80% while the player is phased.
+        caster.addEffect(new MobEffectInstance(MobEffectRegistry.TRUE_INVISIBILITY,
+                DURATION_TICKS, 0, false, false, true));
+        // Resistance VI is displayed while merged; the first hit is also reduced before the effect breaks.
         caster.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,
-                DURATION_TICKS, 4, false, false, false));
+                DURATION_TICKS, 5, false, false, false));
         PlayerAbilityHandler.beginStonePhase(player);
 
         if (level instanceof ServerLevel serverLevel) {
-            Vec3 center = caster.position().add(0, 0.1D, 0);
+            Vec3 feet = caster.position().add(0, 0.05D, 0);
+            BlockState stone = level.getBlockState(caster.blockPosition().below());
             MagicManager.spawnParticles(serverLevel,
-                    new BlastwaveParticleOptions(0.48F, 0.50F, 0.54F, 1.6F),
-                    center.x, center.y, center.z, 1, 0, 0, 0, 0, true);
-            MagicManager.spawnParticles(serverLevel,
-                    new SparkParticleOptions(0.62F, 0.66F, 0.70F),
-                    center.x, center.y + 0.8D, center.z, 36, 0.45D, 0.9D, 0.45D, 0.025D, true);
+                    new BlockParticleOption(ParticleTypes.BLOCK, stone),
+                    feet.x, feet.y, feet.z, 36, 0.38D, 0.18D, 0.38D, 0.08D, true);
+            MagicManager.spawnParticles(serverLevel, ParticleTypes.POOF,
+                    feet.x, feet.y + 0.2D, feet.z, 12, 0.28D, 0.35D, 0.28D, 0.035D, true);
             serverLevel.playSound(null, caster.blockPosition(), SoundRegistry.ROOT_EMERGE.get(),
                     SoundSource.PLAYERS, 0.8F, 0.65F);
         }
