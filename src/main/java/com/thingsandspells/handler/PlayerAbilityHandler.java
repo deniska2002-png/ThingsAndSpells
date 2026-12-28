@@ -73,10 +73,14 @@ public final class PlayerAbilityHandler {
         if (player.level().isClientSide()) {
             player.noPhysics = player.hasEffect(ModEffects.STONE_MERGE);
             updateSizeAttributes(player);
+            player.maxUpStep = player.hasEffect(ModEffects.SIZE_SHIFT)
+                    && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 0 ? 1.0F : 0.6F;
             return;
         }
 
         updateSizeAttributes(player);
+        player.maxUpStep = player.hasEffect(ModEffects.SIZE_SHIFT)
+                && player.getEffect(ModEffects.SIZE_SHIFT).getAmplifier() == 0 ? 1.0F : 0.6F;
         updateStoneMeld(player);
 
         if (player.tickCount % 5 == 0 && player.hasEffect(ModEffects.SIZE_SHIFT)
