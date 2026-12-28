@@ -30,7 +30,7 @@ public class EnlargeReduceSpell extends AbstractSpell {
             .setMinRarity(SpellRarity.RARE)
             .setSchoolResource(SchoolRegistry.NATURE_RESOURCE)
             .setMaxLevel(1)
-            .setCooldownSeconds(30)
+            .setCooldownSeconds(210)
             .build();
 
     public EnlargeReduceSpell() {
