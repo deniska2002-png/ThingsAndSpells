@@ -90,7 +90,7 @@ public class ThornWhipSpell extends AbstractSpell {
                 new Vector3f(0.12F, 0.62F, 0.16F));
         double travelSpeed = start.distanceTo(end) / 4.0D;
         serverLevel.sendParticles(vineTrace,
-                start.x, start.y, start.z, 1, 0.0D, 0.0D, 0.0D, travelSpeed);
+                start.x, start.y, start.z, 0, 1.0D, 0.0D, 0.0D, travelSpeed);
 
         float damage = getSpellPower(spellLevel, caster) + bonusDamage(spellLevel);
         if (target.hurt(caster.damageSources().magic(), damage)) {
